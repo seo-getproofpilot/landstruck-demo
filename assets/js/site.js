@@ -27,16 +27,18 @@
   }
 
   /* 3. The tract file: one tract, five real layers, wiped in on top of each other */
+  // Stacked images would all download at once, so hidden ones carry data-src until needed.
+  function hydrate(im) { if (!im) return; im.loading = "eager"; if (im.dataset.srcset) { im.srcset = im.dataset.srcset; im.removeAttribute("data-srcset"); } if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }
   $$("[data-tfile]").forEach(function (tf) {
     var stage = $(".tfile-stage", tf), tabs = $$("[data-show]", tf), notes = $$("[data-note]", tf), z = 2, timers = [], touched = false;
     function show(key, user) {
       if (user) { touched = true; timers.forEach(clearTimeout); }
       var layer = $('[data-layer="' + key + '"]', stage);
       if (!layer) return;
-      if (layer.loading === "lazy") layer.loading = "eager";
-      $$("img.layer[loading=lazy]", stage).forEach(function (im) { im.loading = "eager"; });
+      hydrate(layer);
       layer.style.zIndex = ++z;
-      requestAnimationFrame(function () { layer.classList.add("is-on"); });
+      var reveal = function () { requestAnimationFrame(function () { layer.classList.add("is-on"); }); };
+      if (layer.tagName === "IMG" && !layer.complete) layer.addEventListener("load", reveal, { once: true }); else reveal();
       setTimeout(function () { $$(".layer", stage).forEach(function (l) { if (l !== layer) l.classList.remove("is-on"); }); }, reduce ? 0 : 950);
       tabs.forEach(function (b) { b.setAttribute("aria-selected", b.dataset.show === key ? "true" : "false"); });
       notes.forEach(function (n) { n.hidden = n.dataset.note !== key; });
@@ -46,6 +48,7 @@
     // Plays once by itself, then hands control to the visitor.
     function play(seq) {
       if (touched || reduce) { if (reduce) show(seq[seq.length - 1]); return; }
+      seq.forEach(function (k) { hydrate($('[data-layer="' + k + '"]', stage)); });
       seq.forEach(function (k, i) { timers.push(setTimeout(function () { if (!touched) show(k); }, 1400 + i * 1900)); });
     }
     if (tf.dataset.autoplay) { play(["perimeter", "lidar", "photo"]); }
@@ -59,7 +62,7 @@
       var imgs = $$(".gal-img", gal), cur = 0, out = $("[data-gal-i]", gal);
       function go(i) {
         cur = (i + imgs.length) % imgs.length;
-        imgs.forEach(function (im, j) { im.classList.toggle("is-cur", j === cur); if (Math.abs(j - cur) <= 1 && im.loading === "lazy") im.loading = "eager"; });
+        imgs.forEach(function (im, j) { im.classList.toggle("is-cur", j === cur); var d = Math.abs(j - cur); if (d <= 1 || d === imgs.length - 1) hydrate(im); });
         if (out) out.textContent = cur + 1;
         $$(".gal-thumbs button", tf).forEach(function (b, j) { b.setAttribute("aria-current", j === cur ? "true" : "false"); if (j === cur) b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" }); });
       }
@@ -74,7 +77,7 @@
       strip.className = "gal-thumbs";
       imgs.forEach(function (im, j) {
         var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show photo " + (j + 1));
-        var t = document.createElement("img"); t.src = im.getAttribute("src").replace(/\.webp$/, "-s.webp"); t.alt = ""; t.loading = "lazy"; t.width = 96; t.height = 72;
+        var t = document.createElement("img"); t.src = (im.dataset.src || im.getAttribute("src")).replace(/\.webp$/, "-s.webp"); t.alt = ""; t.loading = "lazy"; t.width = 96; t.height = 72;
         b.appendChild(t); b.addEventListener("click", function () { go(j); }); strip.appendChild(b);
       });
       $(".tfile-tabs", tf).after(strip);
