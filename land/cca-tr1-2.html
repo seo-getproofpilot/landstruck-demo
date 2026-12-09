@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/site.css?v=12061128">
+<link rel="stylesheet" href="../assets/css/site.css?v=12081806">
 <link rel="preload" as="image" href="../assets/img/tracts/cca-tr1-2/p01.webp" fetchpriority="high">
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Cedar Creek Acres Tracts 1 and 2, 5.8 acres, Sharp County, AR", "sku": "CCA-TR1+2", "description": "These two tracts are offered together for $32,000 with financing. This land is less than a mile from Diamond Lake and less than two miles from Crown Lake. The land is pretty unique with many rock outcroppings, open portions, cedar groves and large hardwoods. Power is currently pretty far away but there is a fire hydrant right down the road. This would be a good property to buy as a “land bank” to use for recreation/hunting until others bring utilities closer. If you’d like to go check the proper", "category": "Land", "brand": {"@type": "Brand", "name": "LandStruck"}, "additionalProperty": [{"@type": "PropertyValue", "name": "Lot size", "value": 5.8, "unitCode": "ACR"}, {"@type": "PropertyValue", "name": "Location", "value": "36.210776, -91.691724"}], "offers": {"@type": "Offer", "price": 32000, "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://landstruck.com/land/cca-tr1-2", "seller": {"@id": "https://landstruck.com/#org"}, "priceSpecification": [{"@type": "UnitPriceSpecification", "price": 314.72, "priceCurrency": "USD", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "MON"}, "name": "Monthly payment with $1,000 down, 10.75% APR, 20 years"}]}}</script>
@@ -24,7 +24,7 @@
 </head>
 <body class="has-callbar">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-gold focus:px-4 focus:py-2">Skip to content</a>
-<div class="bg-ink text-[13.5px] text-paper">
+<div class="hidden bg-ink text-[13.5px] text-paper sm:block">
   <div class="wrap flex min-h-[38px] items-center justify-between gap-4">
     <p class="m-0"><span class="text-stone">Sales and information</span> <a class="font-semibold text-gold no-underline" href="tel:+18653383077">(865) 338-3077</a> <span class="hidden sm:inline text-stone">call or text</span></p>
     <p class="m-0 hidden md:block"><span class="text-stone">Current customers</span> <a class="font-semibold text-paper no-underline" href="tel:+18652975052">(865) 297-5052</a></p>
@@ -38,6 +38,8 @@
     <div class="flex items-center gap-2">
       <a href="https://landstruck.com/payments/" class="btn btn-line hidden xl:inline-flex !min-h-[44px] text-[14.5px]">Make a Payment</a>
       <a href="tel:+18653383077" class="btn btn-gold hidden sm:inline-flex !min-h-[44px] text-[14.5px]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg> (865) 338-3077</a>
+      <a href="tel:+18653383077" class="grid h-11 w-11 place-items-center rounded-md bg-ink text-gold sm:hidden" aria-label="Call (865) 338-3077"><span class="h-5 w-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg></span></a>
+      <a href="../land-for-sale" class="btn btn-gold !min-h-[44px] !px-3.5 text-[14.5px] sm:hidden">Open Tracts</a>
       <button type="button" class="grid h-11 w-11 place-items-center rounded-md text-ink lg:hidden" aria-label="Open menu" aria-expanded="false" data-menu-open><span class="h-6 w-6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
     </div>
   </div>
@@ -199,15 +201,22 @@
   <div class="border-t border-white/10">
     <div class="wrap py-6 text-[13px] leading-relaxed text-paper/55">
       <p class="m-0">&copy; 2026 Landstruck, Inc. Listings, prices and terms are pulled from landstruck.com on December 6, 2026 and are confirmed by the office before any purchase. Property lines on maps and images are approximate; the recorded survey governs.</p>
-      <p class="m-0 mt-2">Design preview by ProofPilot. Forms on this preview do not send. Map imagery &copy; Esri and its data providers.</p>
+      <p class="m-0 mt-2">ProofPilot built this sample website for LandStruck in December 2026. Every photo, video, tract and review on it is LandStruck's own, from landstruck.com, its YouTube channel and its Google profile. Forms on this preview do not send. Map imagery &copy; Esri and its data providers.</p>
+    </div>
+  </div>
+  <div class="border-t border-white/10 bg-[#1b1a19]" role="contentinfo" aria-label="Copyright and confidentiality notice">
+    <div class="wrap py-6 text-center text-[12.5px] leading-relaxed text-paper/60">
+      <p class="m-0 font-semibold text-paper/80">&copy; 2026 ProofPilot. All rights reserved. Confidential concept prepared for LandStruck.</p>
+      <p class="mx-auto mt-2 max-w-[90ch]">ProofPilot's designers and developers created this demo for your private review. Its design, layout, written copy and code are original works of authorship owned by ProofPilot and protected by U.S. copyright law. Viewing this page grants no license to use them. You may not copy, reproduce, rebuild, adapt or make derivative works from this demo without ProofPilot's written permission. ProofPilot enforces these rights, including through DMCA takedown notices to the hosts of sites that copy this work.</p>
     </div>
   </div>
 </footer>
+<p class="pp-badge">&copy; 2026 ProofPilot. Copying or recreating it is prohibited.</p>
 <nav class="callbar" aria-label="Call or text LandStruck">
   <a href="tel:+18653383077" class="btn-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg> Call</a>
   <a href="sms:+18653383077?&amp;body=Hi, is CCA-TR1+2 still available?" class="btn-line text-paper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Text CCA-TR1+2</a>
 </nav>
-<script src="../assets/js/site.js?v=12061128" defer></script>
+<script src="../assets/js/site.js?v=12081806" defer></script>
 
 </body>
 </html>

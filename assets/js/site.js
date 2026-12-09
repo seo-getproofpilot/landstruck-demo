@@ -230,6 +230,7 @@
     try { var qs = new URLSearchParams(location.search);
       if (qs.get("max")) { maxR.value = qs.get("max"); }
       if (qs.get("county")) { form.elements.county.value = qs.get("county"); }
+      if (qs.get("community") && form.elements.community) { form.elements.community.value = qs.get("community"); }
     } catch (e) {}
     update(false);
     var lg = window.matchMedia("(min-width: 1024px)");
@@ -253,4 +254,127 @@
       if (m) { m.textContent = "This is a design preview, so nothing was sent. On the live site this goes straight to the LandStruck office."; m.style.color = "#CCB24D"; }
     });
   });
+  /* 9. Survey-line dividers draw themselves once, as you reach them */
+  if ("IntersectionObserver" in window && !reduce) {
+    var sio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); sio.unobserve(e.target); } }); }, { rootMargin: "0px 0px -12% 0px" });
+    $$(".srule").forEach(function (el) { sio.observe(el); });
+  } else { $$(".srule").forEach(function (el) { el.classList.add("in"); }); }
+
+  /* 10. YouTube films: a still until tapped, then the privacy-enhanced player. Chapter buttons swap the film. */
+  function ytPlay(frame, id, title) {
+    if (!id) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+    f.title = title || "LandStruck video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    var face = $("[data-yt-play]", frame); if (face) face.remove();
+    var old = $("iframe", frame); if (old) old.remove();
+    frame.insertBefore(f, frame.firstChild);
+  }
+  $$("[data-yt-frame]").forEach(function (fr) {
+    var face = $("[data-yt-play]", fr);
+    if (!face) return;
+    face.addEventListener("click", function () {
+      var on = $(".chap.is-on");
+      var id = fr.dataset.ytId || (on ? on.dataset.yt : "");
+      ytPlay(fr, id, face.getAttribute("aria-label").replace("Play: ", ""));
+    });
+  });
+  $$(".chap").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var fr = $(".film [data-yt-frame]"); if (!fr) return;
+      $$(".chap").forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fr.dataset.ytId = b.dataset.yt;
+      ytPlay(fr, b.dataset.yt, b.dataset.title);
+    });
+  });
+
+  /* 11. Review row arrows (the row also swipes) */
+  $$("[data-rv]").forEach(function (b) {
+    b.addEventListener("click", function () { var row = $(".rvrow"); if (row) row.scrollBy({ left: Number(b.dataset.rv) * row.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" }); });
+  });
+
+  /* 12. Tabs (FAQ topics): click or arrow keys */
+  $$("[data-tabs]").forEach(function (box) {
+    var tabs = $$('[role="tab"]', box);
+    function sel(t) {
+      tabs.forEach(function (x) { var on = x === t; x.setAttribute("aria-selected", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute("aria-controls")); if (p) p.hidden = !on; });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { sel(t); });
+      t.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+        if (j === null) return; e.preventDefault(); var n = tabs[(j + tabs.length) % tabs.length]; sel(n); n.focus();
+      });
+    });
+  });
+
+  /* 13. Tract finder: three taps, live counts on every answer, real tracts, a pre-written text */
+  $$("[data-finder]").forEach(function (fm) {
+    var data = []; try { data = JSON.parse($("[data-f-data]", fm).textContent); } catch (e) {}
+    var step = 1, next = $("[data-f-next]", fm), back = $("[data-f-back]", fm), bars = $$(".finder-prog i", fm);
+    var bands = { "425": [0, 425], "500": [425, 500], "650": [500, 650], "9999": [650, 1e9] };
+    var sizes = { "5.5": [0, 5.5], "7": [5.5, 7], "99": [7, 1e9] };
+    function val(n) { var c = $('input[name="' + n + '"]:checked', fm); return c ? c.value : null; }
+    function fits(t, b, s, k) {
+      if (b && b !== "any") { var r = bands[b]; if (!(t.m >= r[0] && t.m < r[1])) return false; }
+      if (s && s !== "any") { var z = sizes[s]; if (!(t.a >= z[0] && t.a < z[1])) return false; }
+      if (k && k !== "any" && t.k !== k) return false;
+      return true;
+    }
+    function counts() {
+      var b = val("b"), s = val("s");
+      $$("[data-count]", fm).forEach(function (el) {
+        var p = el.dataset.count.split(":"), n = 0;
+        data.forEach(function (t) {
+          if (p[0] === "b" && fits(t, p[1], null, null)) n++;
+          if (p[0] === "s" && fits(t, b, p[1], null)) n++;
+          if (p[0] === "k" && fits(t, b, s, p[1])) n++;
+        });
+        el.textContent = n === 1 ? "1 tract fits" : n + " tracts fit";
+        el.parentNode.classList.toggle("is-zero", n === 0);
+      });
+    }
+    function results() {
+      var b = val("b"), s = val("s"), k = val("k");
+      var hit = data.filter(function (t) { return fits(t, b, s, k); }), note = "";
+      if (!hit.length) { hit = data.filter(function (t) { return fits(t, b, null, k); }); note = k && k !== "any" ? "Nothing matches all three, so here is everything in your budget there." : "Nothing matches that size, so here is everything in your budget."; }
+      if (!hit.length) { hit = data.filter(function (t) { return fits(t, b, null, null); }); note = "Nothing is open there in that budget right now. These fit your budget."; }
+      if (!hit.length && data.length) { hit = data.slice().sort(function (x, y) { return x.m - y.m; }).slice(0, 4); note = "Here are the lowest payments open now."; }
+      if (!data.length) { $("[data-f-head]", fm).textContent = "The tract list did not load. Call or text the office and we will match you by hand."; $("[data-f-list]", fm).innerHTML = ""; $("[data-f-sms]", fm).href = "sms:+18653383077"; $("[data-f-preview]", fm).textContent = ""; return; }
+      hit.sort(function (x, y) { return x.m - y.m; });
+      var show = hit.slice(0, 6);
+      $("[data-f-head]", fm).textContent = note || (hit.length === 1 ? "1 open tract fits all three." : hit.length + " open tracts fit all three.");
+      $("[data-f-list]", fm).innerHTML = show.map(function (t) {
+        return '<li><a href="' + t.u + '">' + (t.i ? '<img src="' + t.i + '" alt="" width="76" height="57" loading="lazy">' : '<span></span>') + '<span class="min-w-0"><span class="block font-mono text-[12px] tracking-[0.06em] text-ink-3">' + t.c + '</span><span class="block font-semibold leading-snug">' + t.n + '</span><span class="block text-[13.5px] text-ink-3">' + t.a + ' acres, ' + t.k + '</span></span><span class="text-right"><span class="block font-display text-[1.2rem] font-extrabold">' + fmt(t.m) + '</span><span class="block text-[12px] text-ink-3">a month</span></span></a></li>';
+      }).join("");
+      var codes = show.map(function (t) { return t.c; }).join(", ");
+      var msg = "Hi, I used the tract finder on your website. Are these still open: " + codes + "?";
+      $("[data-f-sms]", fm).href = "sms:+18653383077?&body=" + encodeURIComponent(msg);
+      $("[data-f-preview]", fm).textContent = "Your text will say: “" + msg + "”";
+    }
+    function go(n) {
+      step = n;
+      $$("[data-fstep]", fm).forEach(function (el) { var on = Number(el.dataset.fstep) === n; el.hidden = !on; el.classList.toggle("is-active", on); });
+      bars.forEach(function (b, i) { b.classList.toggle("is-on", i < Math.min(n, 3)); });
+      back.hidden = n === 1;
+      next.hidden = n === 4;
+      next.textContent = n === 3 ? "Show My Tracts" : "Next";
+      next.disabled = n < 4 && !val(["b", "s", "k"][n - 1]);
+      if (n === 4) results(); else counts();
+      var tgt = n === 4 ? $("[data-f-head]", fm) : $('[data-fstep="' + n + '"] input', fm);
+      if (tgt && moved) { if (n === 4) tgt.setAttribute("tabindex", "-1"); tgt.focus({ preventScroll: false }); }
+    }
+    var moved = false;
+    fm.addEventListener("change", function () { counts(); if (step < 4) next.disabled = !val(["b", "s", "k"][step - 1]); });
+    next.addEventListener("click", function () { moved = true; if (step < 4) go(step + 1); });
+    back.addEventListener("click", function () { moved = true; if (step > 1) go(step - 1); });
+    counts();
+  });
+
+  // 14. Home: hide the sticky Call/Text bar while the hero's own buttons are on screen
+  (function () {
+    var hb = document.querySelector(".hero-panel .btn-gold"); if (!hb || !("IntersectionObserver" in window)) return;
+    document.body.classList.add("cb-off");
+    new IntersectionObserver(function (es) { es.forEach(function (e) { document.body.classList.toggle("cb-off", e.isIntersecting || e.boundingClientRect.top > 0); }); }).observe(hb.parentNode);
+  })();
 })();
